@@ -186,7 +186,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red);background:rgba(
 <div class="lbl">Your auto-reply message <b>*</b></div><div class="rcs" id="rcs"><label class="rc"><input type="radio" name="reply_mode" value="Write it for me" checked><span><b>Write it for me</b><small>ASTEROID writes a friendly reply.</small></span></label><label class="rc"><input type="radio" name="reply_mode" value="I will write my own"><span><b>I&rsquo;ll write my own</b><small>You send the exact words.</small></span></label></div>
 <label class="fld" id="own"><span>Your message</span><textarea name="reply_text" placeholder="Hi! Thanks for your enquiry. I will get back to you soon..."></textarea></label></div>
 <div class="step" data-s="3"><h2>Your custom form</h2><p>Tell us how your lead form should look and what it should ask.</p>
-<label class="fld"><span>Your logo (optional)</span><input type="file" name="logo" placeholder="" accept="image/*,.pdf,.svg"></label><label class="fld"><span>Photos or brand files (optional)</span><input type="file" name="brand_file" placeholder="" accept="image/*,.pdf,.zip"></label><p class="hint">Files: 5 MB total at most.</p>
+<label class="fld"><span>Link to your logo or brand files (optional)</span><input type="text" name="brand_files_link" placeholder="Google Drive or website link"><small>No link? Email the files to asteroid.support777@gmail.com.</small></label>
 <label class="fld"><span>Brand colours <b>*</b></span><input type="text" name="brand_colors" placeholder="Example: navy blue and gold" required ></label><label class="fld"><span>Form title <b>*</b></span><input type="text" name="form_title" placeholder="Example: Find your next home" required ></label><label class="fld"><span>Short intro text (optional)</span><textarea name="form_intro" placeholder="One or two lines shown under the title"></textarea></label><div class="lbl">What should the form ask?</div><div class="chips"><label class="chip"><input type="checkbox" name="ask" value="Full name" checked><span>Full name</span></label><label class="chip"><input type="checkbox" name="ask" value="Email" checked><span>Email</span></label><label class="chip"><input type="checkbox" name="ask" value="Phone" checked><span>Phone</span></label><label class="chip"><input type="checkbox" name="ask" value="Buy or Sell"><span>Buy or Sell</span></label><label class="chip"><input type="checkbox" name="ask" value="Budget"><span>Budget</span></label><label class="chip"><input type="checkbox" name="ask" value="Preferred area"><span>Preferred area</span></label><label class="chip"><input type="checkbox" name="ask" value="Property type"><span>Property type</span></label><label class="chip"><input type="checkbox" name="ask" value="Timeline"><span>Timeline</span></label><label class="chip"><input type="checkbox" name="ask" value="Message"><span>Message</span></label></div>
 <label class="fld"><span>Your own questions (optional)</span><textarea name="custom_questions" placeholder="One question per line"></textarea></label><label class="fld"><span>Button text (optional)</span><input type="text" name="button_text" placeholder="Example: Send my request" ></label><label class="fld"><span>Thank-you message (optional)</span><textarea name="thank_you" placeholder="What people see after sending"></textarea></label><label class="fld"><span>Website or social link (optional)</span><input type="text" name="website" placeholder="https://" ></label><label class="fld phx"><i aria-hidden="true">&#128222;</i><div><span>Phone to show on the form <u>Optional</u></span><input type="tel" name="public_phone" autocomplete="tel" placeholder="Your business phone"></div></label><label class="fld"><span>Style and anything else (optional)</span><textarea name="form_style" placeholder="Dark or light, a form you like, special needs"></textarea></label></div>
 <div class="step" data-s="4"><h2>Give us access</h2><p>Invite ASTEROID with this email. Use invites only.</p>
@@ -238,31 +238,24 @@ bk.addEventListener('click',function(){if(cur>0&&!busy)show(cur-1)});
 nx.addEventListener('click',function(){if(busy)return;if(!check(cur))return;if(cur<3)show(cur+1);else send()});
 f.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON'&&e.target.type!=='file'){e.preventDefault();nx.click()}});
 function pop(){var p=document.createElement('div');p.className='pop';p.innerHTML='<div class="popc" role="dialog" aria-modal="true" aria-labelledby="popt"><div class="popi"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M14 27l8 8 16-18"/></svg></div><h2 id="popt">We got your details!</h2><p>Your setup will be done in</p><b>72 hours</b><p>ASTEROID will email you. Please check your spam folder too.</p><button type="button" class="btn">Got it</button></div>';document.body.appendChild(p);for(var k=0;k<14;k++){var d=document.createElement('i');d.className='spk';d.style.cssText='left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*5+'s;animation-duration:'+(3+Math.random()*3)+'s';p.appendChild(d)}var b=p.querySelector('button');b.onclick=function(){p.remove();history.replaceState(null,'',location.pathname)};b.focus()}
-/* send: normal multipart post so the logo arrives as an attachment */
-function hid(n,v){var e=f.querySelector('input[data-h="'+n+'"]');if(!e){e=document.createElement('input');e.type='hidden';e.name=n;e.setAttribute('data-h',n);f.appendChild(e)}e.value=v}
-function send(){var size=0;[].forEach.call(f.querySelectorAll('input[type=file]'),function(i){if(i.files[0])size+=i.files[0].size});
-if(size>5*1048576){show(2);err.textContent='Your files are over 5 MB. Please choose smaller ones.';return}
-var fd=new FormData(f),back=location.href.split(/[?#]/)[0]+'?sent=1';
-hid('lead_sources',fd.getAll('src').join(', '));hid('form_questions',fd.getAll('ask').join(', '));
-hid('_subject','New VELA setup request: '+fd.get('business')+' ('+fd.get('name')+')');
-hid('_template','table');hid('_next',back);
-hid('_autoresponse','Thanks! We got your VELA setup details. Your setup will be done in 72 hours. ASTEROID will email you.');
-try{sessionStorage.setItem('vmail',fd.get('email'))}catch(e){}
+/* send with Web3Forms */
+var KEY='322d7b1a-33a3-4087-88f2-3e0f2dda586d';
+function send(){
+if(KEY.indexOf('PASTE')===0){err.textContent='This form is not ready yet. Please email '+TO;return}
+var fd=new FormData(f),d={};fd.forEach(function(v,k){if(k!=='src'&&k!=='ask'&&k!=='_honey')d[k]=v});
+if(fd.get('_honey'))d.botcheck=true;
+d.lead_sources=fd.getAll('src').join(', ');d.form_questions=fd.getAll('ask').join(', ');
+d.access_key=KEY;d.subject='New VELA setup request: '+d.business+' ('+d.name+')';d.from_name='VELA Setup';
+try{sessionStorage.setItem('vmail',d.email)}catch(e){}
 busy=true;nx.disabled=true;bk.disabled=true;nx.classList.add('loading');
-var w=document.createElement('div');w.id='sendw';w.style.cssText='position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;visibility:hidden';
-var fr=document.createElement('iframe');fr.name='sendf';fr.title='Send your details';fr.style.cssText='width:100%;max-width:520px;height:75vh;border:0;border-radius:16px;background:#fff';
-var cl=document.createElement('button');cl.type='button';cl.className='btn';cl.textContent='Close';
-var timer;function stop(){clearTimeout(timer);busy=false;nx.disabled=false;bk.disabled=false;nx.classList.remove('loading')}
-cl.onclick=function(){w.remove();stop()};w.appendChild(fr);w.appendChild(cl);document.body.appendChild(w);
-fr.addEventListener('load',function(){var u='';try{u=fr.contentWindow.location.href}catch(e){u='other'}
-if(u==='about:blank')return;
-if(/[?&]sent=1/.test(u)){w.remove();stop();done()}else{clearTimeout(timer);w.style.visibility='visible'}});
-f.method='post';f.enctype='multipart/form-data';f.target='sendf';f.setAttribute('action','https://formsubmit.co/'+TO);f.submit();
-timer=setTimeout(function(){w.remove();stop();err.textContent='Sending is taking too long. Please try again, or email '+TO},45000)}
+var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},30000);
+function stop(){clearTimeout(t);busy=false;nx.disabled=false;bk.disabled=false;nx.classList.remove('loading')}
+fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d),signal:c?c.signal:undefined})
+.then(function(r){return r.json()}).then(function(j){if(!j||String(j.success)!=='true')throw 0;stop();done()})
+.catch(function(){stop();err.textContent='We could not send your details. Please try again, or email '+TO})}
 addEventListener('pageshow',function(){busy=false;nx.disabled=false;bk.disabled=false;nx.classList.remove('loading')});
 function done(){f.hidden=true;document.getElementById('stp').style.display='none';var m='';try{m=sessionStorage.getItem('vmail')||''}catch(e){}document.getElementById('who').textContent=m||'your email';document.getElementById('done').hidden=false;pop()}
 show(0);
-if(window===top&&/[?&]sent=1/.test(location.search))done();
 })();
 </script><style>
 .up{position:relative;display:flex;align-items:center;gap:16px;min-height:104px;padding:14px;border-radius:18px;border:1px solid transparent;background:linear-gradient(#140a0d,#140a0d) padding-box,linear-gradient(120deg,#E3121B,#ffb020,#3a2026,#E3121B) border-box;transition:box-shadow .3s,transform .3s}
