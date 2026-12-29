@@ -249,11 +249,20 @@ hid('_template','table');hid('_next',back);
 hid('_autoresponse','Thanks! We got your VELA setup details. Your setup will be done in 72 hours. ASTEROID will email you.');
 try{sessionStorage.setItem('vmail',fd.get('email'))}catch(e){}
 busy=true;nx.disabled=true;bk.disabled=true;nx.classList.add('loading');
-f.method='post';f.enctype='multipart/form-data';f.setAttribute('action','https://formsubmit.co/'+TO);f.submit();
-setTimeout(function(){if(!busy)return;busy=false;nx.disabled=false;bk.disabled=false;nx.classList.remove('loading');err.textContent='Sending is taking too long. Please try again, or email '+TO},45000)}
+var w=document.createElement('div');w.id='sendw';w.style.cssText='position:fixed;inset:0;z-index:998;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;visibility:hidden';
+var fr=document.createElement('iframe');fr.name='sendf';fr.title='Send your details';fr.style.cssText='width:100%;max-width:520px;height:75vh;border:0;border-radius:16px;background:#fff';
+var cl=document.createElement('button');cl.type='button';cl.className='btn';cl.textContent='Close';
+var timer;function stop(){clearTimeout(timer);busy=false;nx.disabled=false;bk.disabled=false;nx.classList.remove('loading')}
+cl.onclick=function(){w.remove();stop()};w.appendChild(fr);w.appendChild(cl);document.body.appendChild(w);
+fr.addEventListener('load',function(){var u='';try{u=fr.contentWindow.location.href}catch(e){u='other'}
+if(u==='about:blank')return;
+if(/[?&]sent=1/.test(u)){w.remove();stop();done()}else{clearTimeout(timer);w.style.visibility='visible'}});
+f.method='post';f.enctype='multipart/form-data';f.target='sendf';f.setAttribute('action','https://formsubmit.co/'+TO);f.submit();
+timer=setTimeout(function(){w.remove();stop();err.textContent='Sending is taking too long. Please try again, or email '+TO},45000)}
 addEventListener('pageshow',function(){busy=false;nx.disabled=false;bk.disabled=false;nx.classList.remove('loading')});
-if(/[?&]sent=1/.test(location.search)){f.hidden=true;document.getElementById('stp').style.display='none';var m='';try{m=sessionStorage.getItem('vmail')||''}catch(e){}document.getElementById('who').textContent=m||'your email';document.getElementById('done').hidden=false;pop()}
+function done(){f.hidden=true;document.getElementById('stp').style.display='none';var m='';try{m=sessionStorage.getItem('vmail')||''}catch(e){}document.getElementById('who').textContent=m||'your email';document.getElementById('done').hidden=false;pop()}
 show(0);
+if(window===top&&/[?&]sent=1/.test(location.search))done();
 })();
 </script><style>
 .up{position:relative;display:flex;align-items:center;gap:16px;min-height:104px;padding:14px;border-radius:18px;border:1px solid transparent;background:linear-gradient(#140a0d,#140a0d) padding-box,linear-gradient(120deg,#E3121B,#ffb020,#3a2026,#E3121B) border-box;transition:box-shadow .3s,transform .3s}
