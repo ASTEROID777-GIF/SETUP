@@ -180,7 +180,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red);background:rgba(
 <div class="grid2"><label class="fld"><span>Full name <b>*</b></span><input type="text" name="name" required autocomplete="name" placeholder="Your full name"></label><label class="fld"><span>Business name <b>*</b></span><input type="text" name="business" required autocomplete="organization" placeholder="Your business name"></label></div>
 <label class="fld"><span>Your email <b>*</b></span><input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
 <label class="fld"><span>Gumroad order email <b>*</b></span><input type="email" name="order_email" required placeholder="The email you used to buy"><small>We use it to find your order.</small></label>
-<label class="fld"><span>Time zone <b>*</b></span><select name="timezone" id="tz" required></select></label></div>
+<label class="fld"><span>Time zone <b>*</b></span><input type="text" id="tzq" placeholder="Search time zone" aria-label="Search time zone" autocomplete="off" style="margin-bottom:8px"><select name="timezone" id="tz" required></select></label></div>
 <div class="step" data-s="2"><h2>Your leads</h2><p>Tell us how your leads should be handled.</p>
 <label class="fld"><span>Email for lead alerts <b>*</b></span><input type="email" name="alert_email" required placeholder="Where should we send new lead alerts?"></label>
 <label class="fld"><span>Teammate emails (optional, up to 5)</span><textarea name="teammate_emails" placeholder="One email per line"></textarea><small>They get lead alerts too. We never need their passwords.</small></label>
@@ -193,7 +193,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--red);background:rgba(
 <label class="fld"><span>Your own questions (optional)</span><textarea name="custom_questions" placeholder="One question per line"></textarea></label><label class="fld"><span>Button text (optional)</span><input type="text" name="button_text" placeholder="Example: Send my request" ></label><label class="fld"><span>Thank-you message (optional)</span><textarea name="thank_you" placeholder="What people see after sending"></textarea></label><label class="fld"><span>Website or social link (optional)</span><input type="text" name="website" placeholder="https://" ></label><label class="fld phx"><i aria-hidden="true">&#128222;</i><div><span>Phone to show on the form <u>Optional</u></span><input type="tel" name="public_phone" autocomplete="tel" placeholder="Your business phone"></div></label><label class="fld"><span>Style and anything else (optional)</span><textarea name="form_style" placeholder="Dark or light, a form you like, special needs"></textarea></label></div>
 <div class="step" data-s="4"><h2>Give us access</h2><p>Invite ASTEROID with this email. Use invites only.</p>
 <div class="inv"><div><small>Invite this email</small><code id="em">asteroid.support777@gmail.com</code></div><button type="button" class="copy" id="cp">Copy</button></div>
-<label class="ck" id="c1"><input type="checkbox" name="notion_invited" value="Yes" required><span><em><b>I added ASTEROID to my Notion as a member</b><small>Settings &rarr; People. A guest invite will not work. On the Free plan this gives admin access and Notion&rsquo;s block limit applies.</small></em></span></label>
+<label class="ck" id="c1"><input type="checkbox" name="notion_invited" value="Yes" required><span><em><b>I added ASTEROID to my Notion as a member</b><small>Click your workspace name at the bottom left, click <b>Invite members</b>, enter asteroid.support777@gmail.com, then click <b>Invite</b>. This gives us admin access; remove us after setup.</small></em></span></label>
 <label class="ck" id="c2"><input type="checkbox" name="make_invited" value="Yes" required><span><em><b>I invited ASTEROID to my Make</b><small>Organization &rarr; Users &rarr; Invite user.</small></em></span></label>
 <label class="fld"><span>Anything else we should know? (optional)</span><textarea name="notes" placeholder="Special requests, questions, or details about your business."></textarea></label>
 </div>
@@ -216,7 +216,16 @@ var top=['America/New_York','America/Chicago','America/Denver','America/Los_Ange
 list=top.concat(list.filter(function(z){return top.indexOf(z)<0}));
 var mine='';try{mine=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 if(mine&&list.indexOf(mine)<0)list.unshift(mine);
-tz.innerHTML='<option value="">Choose your time zone</option>'+list.map(function(z){return '<option value="'+z+'"'+(z===mine?' selected':'')+'>'+z.replace(/_/g,' ')+'</option>'}).join('');
+var tzq=document.getElementById('tzq'),picked='America/New_York';
+function fillTz(){var q=tzq.value.trim().toLowerCase().replace(/[_\s]+/g,' ');
+var m=list.filter(function(z){return z.replace(/_/g,' ').toLowerCase().indexOf(q)>-1});
+var sel=!q||m.indexOf(picked)>-1?picked:m[0];
+tz.innerHTML=(m.length?(q?'':'<option value="">Choose your time zone</option>'):'<option value="">No time zone found</option>')+m.map(function(z){return '<option value="'+z+'">'+z.replace(/_/g,' ')+'</option>'}).join('');
+tz.value=m.length?sel:'';if(m.length)picked=tz.value}
+fillTz();
+tzq.addEventListener('input',fillTz);
+tzq.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}});
+tz.addEventListener('change',function(){picked=tz.value});
 /* stars */
 (function(){var c=document.getElementById('space'),x=c.getContext('2d'),W,H,S=[],raf;function rs(){W=innerWidth;H=innerHeight;c.width=W;c.height=H;var n=Math.min(150,Math.floor(W*H/9000));S=[];for(var i=0;i<n;i++)S.push({x:Math.random()*W,y:Math.random()*H,r:.3+Math.random()*1.2,p:Math.random()*6.28,s:.4+Math.random()*1.2,red:Math.random()<.14})}
 function d(t){x.clearRect(0,0,W,H);for(var i=0;i<S.length;i++){var s=S[i],a=.35+.55*Math.abs(Math.sin(t/1000*s.s+s.p));x.fillStyle=s.red?'rgba(255,70,70,'+a+')':'rgba(255,255,255,'+a*.8+')';x.beginPath();x.arc(s.x,s.y,s.r,0,6.283);x.fill()}if(!rm)raf=requestAnimationFrame(d)}
